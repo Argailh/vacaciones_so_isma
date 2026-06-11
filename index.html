@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Itinerario · Punta Cana & Washington D.C. · Feb 2027</title>
+<style>
+  :root {
+    --pc-dark: #0B6B78;
+    --pc-mid: #12A0B3;
+    --pc-light: #E0F6F9;
+    --pc-sand: #F5E6C4;
+    --dc-dark: #1C2B3A;
+    --dc-red: #B5341C;
+    --dc-light: #EEF0F3;
+    --dc-cream: #F7F4EF;
+    --white: #FFFFFF;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --radius: 10px;
+    --sidebar-w: 240px;
+    --active-color: var(--pc-dark);
+    --active-bg: var(--pc-light);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: #f8f9fa;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow-y: auto;
+    z-index: 100;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-brand {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-brand .trip-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .sidebar-brand h1 {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  .sidebar-brand .dates {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .dest-group { padding: 10px 0; }
+
+  .dest-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .dest-label .flag { font-size: 16px; }
+
+  .dest-label.pc-label { color: var(--pc-dark); }
+  .dest-label.dc-label { color: var(--dc-dark); }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px 8px 28px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    background: none;
+    border-top: none;
+    border-right: none;
+    border-bottom: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-item:hover { background: var(--pc-light); color: var(--pc-dark); }
+  .nav-item.dc:hover { background: var(--dc-light); color: var(--dc-dark); }
+
+  .nav-item.active.pc { border-left-color: var(--pc-mid); background: var(--pc-light); color: var(--pc-dark); font-weight: 600; }
+  .nav-item.active.dc { border-left-color: var(--dc-red); background: var(--dc-light); color: var(--dc-dark); font-weight: 600; }
+
+  .nav-item .day-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+    background: #f0f0f0;
+    color: var(--muted);
+  }
+
+  .nav-item.active.pc .day-num { background: var(--pc-mid); color: #fff; }
+  .nav-item.active.dc .day-num { background: var(--dc-red); color: #fff; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    padding: 48px 48px 40px;
+    overflow: hidden;
+    transition: background 0.5s ease;
+  }
+
+  .hero.pc-hero {
+    background: linear-gradient(135deg, #0B6B78 0%, #12A0B3 50%, #1BBCD4 100%);
+  }
+
+  .hero.dc-hero {
+    background: linear-gradient(135deg, #1C2B3A 0%, #2E4155 50%, #B5341C 100%);
+  }
+
+  .hero-diagonal {
+    position: absolute;
+    bottom: -2px; left: 0; right: 0;
+    height: 60px;
+    background: #f8f9fa;
+    clip-path: polygon(0 60px, 100% 0, 100% 60px);
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 10px;
+  }
+
+  .hero h2 {
+    font-size: 34px;
+    font-weight: 300;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 10px;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  .hero h2 strong { font-weight: 700; }
+
+  .hero-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+
+  .hero-meta span {
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hero-meta .icon { font-size: 16px; }
+
+  /* ── CONTENT ── */
+  .content {
+    padding: 40px 48px 60px;
+    max-width: 800px;
+  }
+
+  /* ── OVERVIEW CARDS ── */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+
+  .overview-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+
+  .overview-card .ov-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .overview-card .ov-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .overview-card .ov-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── TIMELINE ── */
+  .timeline-strip {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 36px;
+    overflow-x: auto;
+  }
+
+  .timeline-strip h3 {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .tl-row { display: flex; align-items: center; gap: 0; min-width: 480px; }
+
+  .tl-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 60px;
+  }
+
+  .tl-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+
+  .tl-dot.pc { background: var(--pc-mid); }
+  .tl-dot.flight { background: #F59E0B; }
+  .tl-dot.dc { background: var(--dc-red); }
+
+  .tl-line-seg { flex: 1; height: 2px; }
+  .tl-line-seg.pc { background: var(--pc-mid); }
+  .tl-line-seg.flight { background: #F59E0B; }
+  .tl-line-seg.dc { background: var(--dc-red); }
+
+  .tl-block .tl-lbl { font-size: 10px; color: var(--muted); text-align: center; line-height: 1.3; }
+  .tl-block .tl-date { font-size: 9px; color: #9ca3af; text-align: center; margin-top: 2px; }
+
+  /* ── DAY CARD ── */
+  .day-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+    display: none;
+  }
+
+  .day-card.visible { display: block; }
+
+  .day-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .day-badge {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .pc .day-badge { background: var(--pc-light); color: var(--pc-dark); }
+  .dc .day-badge { background: var(--dc-light); color: var(--dc-dark); }
+
+  .day-card-title h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+    font-family: Georgia, serif;
+  }
+
+  .day-card-title .day-date {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dest-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .pc .dest-badge { background: var(--pc-light); color: var(--pc-dark); }
+  .dc .dest-badge { background: var(--dc-light); color: var(--dc-dark); }
+
+  .activities {
+    padding: 16px 24px;
+    list-style: none;
+  }
+
+  .activity-item {
+    display: flex;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f3f4f6;
+    align-items: flex-start;
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+
+  .act-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .pc .act-icon { background: var(--pc-light); }
+  .dc .act-icon { background: var(--dc-light); }
+
+  .act-content .act-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .act-content .act-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.5;
+  }
+
+  .tip-box {
+    margin: 0 24px 16px;
+    padding: 10px 14px;
+    background: #fffbeb;
+    border-left: 3px solid #F59E0B;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 12px;
+    color: #92400e;
+    line-height: 1.5;
+  }
+
+  /* ── FLIGHTS TAB ── */
+  .flights-grid { display: flex; flex-direction: column; gap: 16px; }
+
+  .flight-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    display: none;
+  }
+
+  .flight-card.visible { display: block; }
+
+  .flight-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    letter-spacing: 0.04em;
+  }
+
+  .fb-1 { background: var(--pc-light); color: var(--pc-dark); }
+  .fb-2 { background: #fef3c7; color: #92400e; }
+  .fb-3 { background: var(--dc-light); color: var(--dc-dark); }
+
+  .flight-route {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .airport-code {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    font-family: Georgia, serif;
+  }
+
+  .route-arrow {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+  }
+
+  .route-line-dash {
+    flex: 1;
+    border-top: 2px dashed var(--border);
+  }
+
+  .route-plane { font-size: 20px; }
+
+  .flight-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .flight-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .fd-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .fd-value { font-size: 14px; font-weight: 500; color: var(--text); }
+
+  .btn-flight {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .btn-flight.primary { background: var(--pc-dark); color: #fff; }
+  .btn-flight.primary:hover { background: var(--pc-mid); }
+  .btn-flight.secondary { background: var(--dc-dark); color: #fff; }
+  .btn-flight.secondary:hover { background: #2E4155; }
+  .btn-flight.amber { background: #D97706; color: #fff; }
+  .btn-flight.amber:hover { background: #B45309; }
+
+  .flight-note {
+    background: var(--dc-cream);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: none;
+  }
+
+  .flight-note.visible { display: block; }
+  .flight-note h4 { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+  .flight-note ul { list-style: none; padding: 0; }
+  .flight-note ul li { font-size: 13px; color: var(--muted); padding: 4px 0; padding-left: 18px; position: relative; }
+  .flight-note ul li::before { content: "→"; position: absolute; left: 0; color: var(--dc-red); font-size: 11px; top: 6px; }
+
+  /* ── SECTION SWITCHER ── */
+  .section-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px;
+    width: fit-content;
+  }
+
+  .stab {
+    padding: 8px 18px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .stab.active-pc { background: var(--pc-dark); color: #fff; }
+  .stab.active-dc { background: var(--dc-dark); color: #fff; }
+  .stab.active-flights { background: #D97706; color: #fff; }
+  .stab:not(.active-pc):not(.active-dc):not(.active-flights):hover { background: #f0f0f0; color: var(--text); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hero { padding: 28px 20px 36px; }
+    .hero h2 { font-size: 24px; }
+    .content { padding: 24px 16px 48px; }
+    .overview-grid { grid-template-columns: repeat(2, 1fr); }
+    .mobile-menu-btn { display: flex; }
+  }
+
+  .mobile-menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    bottom: 20px; right: 20px;
+    width: 50px; height: 50px;
+    background: var(--pc-dark);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    font-size: 22px;
+    cursor: pointer;
+    z-index: 200;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 90;
+  }
+
+  .overlay.active { display: block; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="trip-title">✈ Itinerario 2027</div>
+    <h1>Punta Cana<br>+ Washington D.C.</h1>
+    <div class="dates">20 Feb → 2 Mar · 11 días</div>
+  </div>
+
+  <nav>
+    <div class="dest-group">
+      <div class="dest-label pc-label">
+        <span class="flag">🇩🇴</span> Punta Cana
+      </div>
+      <button class="nav-item pc active" onclick="showDay('d1', this)">
+        <span class="day-num">1</span> Llegada & check-in
+      </button>
+      <button class="nav-item pc" onclick="showDay('d2', this)">
+        <span class="day-num">2</span> Isla Saona
+      </button>
+      <button class="nav-item pc" onclick="showDay('d3', this)">
+        <span class="day-num">3</span> Hoyo Azul & Cap Cana
+      </button>
+      <button class="nav-item pc" onclick="showDay('d4', this)">
+        <span class="day-num">4</span> Día libre
+      </button>
+      <button class="nav-item pc" onclick="showDay('d56', this)">
+        <span class="day-num">5–6</span> Opcionales & relax
+      </button>
+      <button class="nav-item pc" onclick="showDay('d7', this)">
+        <span class="day-num">7</span> Check-out → DC
+      </button>
+    </div>
+
+    <div class="dest-group">
+      <div class="dest-label dc-label">
+        <span class="flag">🇺🇸</span> Washington D.C.
+      </div>
+      <button class="nav-item dc" onclick="showDay('d8', this)">
+        <span class="day-num">8</span> Llegada & Mall
+      </button>
+      <button class="nav-item dc" onclick="showDay('d9', this)">
+        <span class="day-num">9</span> Capitolio & museos
+      </button>
+      <button class="nav-item dc" onclick="showDay('d10', this)">
+        <span class="day-num">10</span> Georgetown
+      </button>
+      <button class="nav-item dc" onclick="showDay('d11', this)">
+        <span class="day-num">11</span> Regreso a Quito
+      </button>
+    </div>
+
+    <div class="dest-group">
+      <div class="dest-label" style="color:#D97706;">
+        <span class="flag">✈</span> Vuelos
+      </div>
+      <button class="nav-item" onclick="showDay('vuelos', this)">
+        <span class="day-num" style="background:#fef3c7;color:#92400e;">→</span> Todos los tramos
+      </button>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    Mejor mes: Febrero<br>
+    Clima ideal en ambos destinos
+  </div>
+</aside>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<main class="main">
+
+  <!-- HERO -->
+  <div class="hero pc-hero" id="hero">
+    <div class="hero-eyebrow" id="hero-eyebrow">Día 1 · Sáb 20 Feb 2027</div>
+    <h2 id="hero-title">Llegada a<br><strong>Punta Cana</strong></h2>
+    <div class="hero-meta" id="hero-meta">
+      <span><span class="icon">🇩🇴</span> República Dominicana</span>
+      <span><span class="icon">✈</span> Copa Airlines CM210</span>
+      <span><span class="icon">🌡</span> 28°C, soleado</span>
+      <span><span class="icon">🏖</span> Playa Bávaro</span>
+    </div>
+    <div class="hero-diagonal"></div>
+  </div>
+
+  <div class="content">
+
+    <!-- Resumen overview (solo en vista general) -->
+    <div id="overview-section">
+      <div class="overview-grid">
+        <div class="overview-card">
+          <div class="ov-label">Duración</div>
+          <div class="ov-value">11</div>
+          <div class="ov-sub">días en total</div>
+        </div>
+        <div class="overview-card">
+          <div class="ov-label">Punta Cana</div>
+          <div class="ov-value">7</div>
+          <div class="ov-sub">noches · Feb 20–26</div>
+        </div>
+        <div class="overview-card">
+          <div class="ov-label">Washington</div>
+          <div class="ov-value">4</div>
+          <div class="ov-sub">noches · Feb 27–Mar 2</div>
+        </div>
+        <div class="overview-card">
+          <div class="ov-label">Tramos</div>
+          <div class="ov-value">3</div>
+          <div class="ov-sub">vuelos en total</div>
+        </div>
+      </div>
+
+      <div class="timeline-strip">
+        <h3>Cronograma del viaje</h3>
+        <div class="tl-row">
+          <div class="tl-block">
+            <div class="tl-dot pc"></div>
+            <div class="tl-lbl">Salida<br>UIO</div>
+            <div class="tl-date">20 Feb</div>
+          </div>
+          <div class="tl-line-seg pc"></div>
+          <div class="tl-block">
+            <div class="tl-dot pc"></div>
+            <div class="tl-lbl">Punta<br>Cana</div>
+            <div class="tl-date">Días 1–7</div>
+          </div>
+          <div class="tl-line-seg flight"></div>
+          <div class="tl-block">
+            <div class="tl-dot flight"></div>
+            <div class="tl-lbl">Vuelo<br>PUJ→IAD</div>
+            <div class="tl-date">26 Feb</div>
+          </div>
+          <div class="tl-line-seg dc"></div>
+          <div class="tl-block">
+            <div class="tl-dot dc"></div>
+            <div class="tl-lbl">Washington<br>D.C.</div>
+            <div class="tl-date">Días 8–11</div>
+          </div>
+          <div class="tl-line-seg dc"></div>
+          <div class="tl-block">
+            <div class="tl-dot dc"></div>
+            <div class="tl-lbl">Regreso<br>UIO</div>
+            <div class="tl-date">2 Mar</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DÍA 1 ── -->
+    <div class="day-card pc visible" id="card-d1">
+      <div class="day-card-header">
+        <div class="day-badge">1</div>
+        <div class="day-card-title">
+          <h3>Llegada y primer día en el paraíso</h3>
+          <div class="day-date">
+            <span class="dest-badge">🇩🇴 Punta Cana</span>
+            Sábado 20 de febrero · Playa Bávaro
+          </div>
+        </div>
+      </div>
+      <ul class="activities">
+        <li class="activity-item">
+          <div class="act-icon">✈️</div>
+          <div class="act-content">
+            <div class="act-title">Llegada al Aeropuerto Internacional de Punta Cana (PUJ)</div>
+            <div class="act-desc">Vuelo Copa Airlines CM210 desde Quito vía Bogotá. Inmigración y recogida de equipaje.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🚌</div>
+          <div class="act-content">
+            <div class="act-title">Traslado privado al resort</div>
+            <div class="act-desc">Aproximadamente 20 minutos hasta Playa Bávaro. Cambia dólares o usa el cajero en el aeropuerto.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🏨</div>
+          <div class="act-content">
+            <div class="act-title">Check-in y recorrido por el resort</div>
+            <div class="act-desc">Conoce las piscinas, restaurantes y accesos a la playa. Descansa después del vuelo.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🏖️</div>
+          <div class="act-content">
+            <div class="act-title">Primera tarde en Playa Bávaro</div>
+            <div class="act-desc">Aguas turquesas de temperatura perfecta. Una de las mejores playas del Caribe.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🌊</div>
+          <div class="act-content">
+            <div class="act-title">Cena frente al mar + actividades nocturnas</div>
+            <div class="act-desc">Los resorts all-inclusive ofrecen shows, música en vivo y cenas temáticas cada noche.</div>
+          </div>
+        </li>
+      </ul>
+      <div class="tip-box">💡 Los resorts en Bávaro aceptan USD. Igual conviene llevar pesos dominicanos si sales a comprar fuera.</div>
+    </div>
+
+    <!-- ── DÍA 2 ── -->
+    <div class="day-card pc" id="card-d2">
+      <div class="day-card-header">
+        <div class="day-badge">2</div>
+        <div class="day-card-title">
+          <h3>Isla Saona — todo el día</h3>
+          <div class="day-date">
+            <span class="dest-badge">🇩🇴 Punta Cana</span>
+            Domingo 21 de febrero · Excursión imperdible
+          </div>
+        </div>
+      </div>
+      <ul class="activities">
+        <li class="activity-item">
+          <div class="act-icon">⛵</div>
+          <div class="act-content">
+            <div class="act-title">Paseo en catamarán hacia Isla Saona</div>
+            <div class="act-desc">~2 horas de navegación con música, bebidas y vistas al mar Caribe. Salida desde Bayahibe o Boca de Yuma.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🌊</div>
+          <div class="act-content">
+            <div class="act-title">Piscina natural de aguas poco profundas</div>
+            <div class="act-desc">Un banco de arena en medio del mar donde el agua te llega a la cintura. Ideal para fotos y buceo de superficie.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🍽️</div>
+          <div class="act-content">
+            <div class="act-title">Almuerzo incluido en la isla</div>
+            <div class="act-desc">Langosta, pescado fresco, arroz moro y plátanos. Todo servido en mesas en la arena.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🐠</div>
+          <div class="act-content">
+            <div class="act-title">Snorkeling en arrecifes de coral</div>
+            <div class="act-desc">Isla Saona es Parque Nacional. Aguas llenas de peces tropicales y corales bien conservados.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🌅</div>
+          <div class="act-content">
+            <div class="act-title">Regreso al resort por la tarde</div>
+            <div class="act-desc">Vuelta en lancha rápida. Tiempo para ducharse y disfrutar la cena.</div>
+          </div>
+        </li>
+      </ul>
+      <div class="tip-box">💡 Lleva protector solar biodegradable — Isla Saona es Parque Nacional del Este y los químicos están prohibidos.</div>
+    </div>
+
+    <!-- ── DÍA 3 ── -->
+    <div class="day-card pc" id="card-d3">
+      <div class="day-card-header">
+        <div class="day-badge">3</div>
+        <div class="day-card-title">
+          <h3>Hoyo Azul + Cap Cana</h3>
+          <div class="day-date">
+            <span class="dest-badge">🇩🇴 Punta Cana</span>
+            Lunes 22 de febrero · Aventura y zona exclusiva
+          </div>
+        </div>
+      </div>
+      <ul class="activities">
+        <li class="activity-item">
+          <div class="act-icon">💧</div>
+          <div class="act-content">
+            <div class="act-title">Hoyo Azul — cenote natural</div>
+            <div class="act-desc">Una piscina natural de agua azul turquesa escondida entre acantilados de roca caliza. Temperatura constante de 24°C. Abre 9am–5pm.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🏛️</div>
+          <div class="act-content">
+            <div class="act-title">Recorrido por Cap Cana</div>
+            <div class="act-desc">Zona privada de lujo con marina, acantilados, campos de golf diseñados por Jack Nicklaus y arquitectura colonial.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🏖️</div>
+          <div class="act-content">
+            <div class="act-title">Playa Juanillo</div>
+            <div class="act-desc">Una de las playas más exclusivas y bellas de la República Dominicana. Poca gente, arena blanca fina y aguas perfectas.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🍽️</div>
+          <div class="act-content">
+            <div class="act-title">Almuerzo en Cap Cana</div>
+            <div class="act-desc">Prueba el pescado frito con tostones y ensalada de aguacate. Precio justo en los restaurantes locales.</div>
+          </div>
+        </li>
+      </ul>
+      <div class="tip-box">💡 Reserva Hoyo Azul con al menos 1 día de anticipación, especialmente en temporada alta de febrero.</div>
+    </div>
+
+    <!-- ── DÍA 4 ── -->
+    <div class="day-card pc" id="card-d4">
+      <div class="day-card-header">
+        <div class="day-badge">4</div>
+        <div class="day-card-title">
+          <h3>Día libre — playa, spa o golf</h3>
+          <div class="day-date">
+            <span class="dest-badge">🇩🇴 Punta Cana</span>
+            Martes 23 de febrero · A tu ritmo
+          </div>
+        </div>
+      </div>
+      <ul class="activities">
+        <li class="activity-item">
+          <div class="act-icon">☀️</div>
+          <div class="act-content">
+            <div class="act-title">Mañana libre en Bávaro o piscina</div>
+            <div class="act-desc">Disfruta el resort sin apuros. Hamaca, cóctel y libro.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">💆</div>
+          <div class="act-content">
+            <div class="act-title">Opción: Spa del resort</div>
+            <div class="act-desc">Masaje con aceites tropicales, tratamientos con coco y aloe vera. Precio aprox. $60–120 USD.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">⛳</div>
+          <div class="act-content">
+            <div class="act-title">Opción: Golf en Punta Espada (Cap Cana)</div>
+            <div class="act-desc">Elegido el campo de golf #1 del Caribe por Golf Digest. 8 hoyos sobre el acantilado con vista al mar.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🛍️</div>
+          <div class="act-content">
+            <div class="act-title">Tarde: compras en Palma Real Shopping Village</div>
+            <div class="act-desc">El mall open-air más elegante de Bávaro. Souvenirs, ropa, ron, cacao y artesanías dominicanas.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- ── DÍA 5–6 ── -->
+    <div class="day-card pc" id="card-d56">
+      <div class="day-card-header">
+        <div class="day-badge">5–6</div>
+        <div class="day-card-title">
+          <h3>Días adicionales · actividades opcionales</h3>
+          <div class="day-date">
+            <span class="dest-badge">🇩🇴 Punta Cana</span>
+            Miérc–Jueves 24–25 Feb · Flexibles
+          </div>
+        </div>
+      </div>
+      <ul class="activities">
+        <li class="activity-item">
+          <div class="act-icon">🤿</div>
+          <div class="act-content">
+            <div class="act-title">Buceo y snorkeling avanzado</div>
+            <div class="act-desc">Tours de buceo desde Bávaro con instructores certificados. Arrecifes, naufragios y vida marina abundante.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🚙</div>
+          <div class="act-content">
+            <div class="act-title">Safari 4x4 por el campo dominicano</div>
+            <div class="act-desc">Recorrido por plantaciones de caña y cacao, visita a comunidades locales, almuerzo criollo incluido.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🏄</div>
+          <div class="act-content">
+            <div class="act-title">Deportes acuáticos en el resort</div>
+            <div class="act-desc">Kayak, windsurf, paddleboard, parasailing. Muchos resorts all-inclusive los incluyen sin costo extra.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🏙️</div>
+          <div class="act-content">
+            <div class="act-title">Opción: excursión a Santo Domingo</div>
+            <div class="act-desc">La primera ciudad de América: Zona Colonial, Catedral de Santa María la Menor, Calle El Conde. Tour de día completo (~$80 USD).</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🌙</div>
+          <div class="act-content">
+            <div class="act-title">Última noche en Punta Cana</div>
+            <div class="act-desc">Cena especial en el restaurante de especialidad del resort o show cultural dominicano.</div>
+          </div>
+        </li>
+      </ul>
+      <div class="tip-box">💡 Días flexibles, perfectos para descansar antes de volar a Washington, que tiene clima muy diferente.</div>
+    </div>
+
+    <!-- ── DÍA 7 ── -->
+    <div class="day-card pc" id="card-d7">
+      <div class="day-card-header">
+        <div class="day-badge">7</div>
+        <div class="day-card-title">
+          <h3>Check-out y vuelo a Washington</h3>
+          <div class="day-date">
+            <span class="dest-badge">🇩🇴→🇺🇸 Tramo 2</span>
+            Viernes 26 de febrero · PUJ → IAD
+          </div>
+        </div>
+      </div>
+      <ul class="activities">
+        <li class="activity-item">
+          <div class="act-icon">🧳</div>
+          <div class="act-content">
+            <div class="act-title">Check-out y maletas guardadas</div>
+            <div class="act-desc">Deja el equipaje en la conserjería y disfruta el resort hasta la hora de salida al aeropuerto.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🛍️</div>
+          <div class="act-content">
+            <div class="act-title">Última vuelta de compras o playa matutina</div>
+            <div class="act-desc">Aprovecha la mañana. Compra ron Barceló, cigarros o cacao antes de ir al aeropuerto.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">✈️</div>
+          <div class="act-content">
+            <div class="act-title">Vuelo PUJ → Washington Dulles (IAD)</div>
+            <div class="act-desc">Aproximadamente 3h 45min. JetBlue, American o Southwest con o sin escala. Desde ~$150 USD.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🏨</div>
+          <div class="act-content">
+            <div class="act-title">Check-in en hotel de Washington D.C.</div>
+            <div class="act-desc">Recomendado: zona Capitol Hill, Penn Quarter o Downtown. Presupuesto aprox. $120–200 USD/noche.</div>
+          </div>
+        </li>
+      </ul>
+      <div class="tip-box">💡 Lleva abrigo en la maleta de mano — en Washington hace entre 3–7°C en febrero, muy diferente al Caribe.</div>
+    </div>
+
+    <!-- ── DÍA 8 ── -->
+    <div class="day-card dc" id="card-d8">
+      <div class="day-card-header">
+        <div class="day-badge">8</div>
+        <div class="day-card-title">
+          <h3>Llegada + National Mall al atardecer</h3>
+          <div class="day-date">
+            <span class="dest-badge">🇺🇸 Washington D.C.</span>
+            Sábado 27 de febrero · Primer vistazo a la capital
+          </div>
+        </div>
+      </div>
+      <ul class="activities">
+        <li class="activity-item">
+          <div class="act-icon">✈️</div>
+          <div class="act-content">
+            <div class="act-title">Llegada a Washington Dulles (IAD)</div>
+            <div class="act-desc">Toma el Silver Line Express o un taxi hacia el centro. ~40 min desde el aeropuerto.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🏨</div>
+          <div class="act-content">
+            <div class="act-title">Check-in en el hotel</div>
+            <div class="act-desc">Recomendados: Kimpton Donovan, Hotel Monaco o CitizenM DC para una experiencia moderna.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🗽</div>
+          <div class="act-content">
+            <div class="act-title">Monumento a Washington</div>
+            <div class="act-desc">El obelisco más alto del mundo en su época. Vistas 360° de toda la ciudad desde adentro (reserva recomendada).</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🌆</div>
+          <div class="act-content">
+            <div class="act-title">Monumento a Lincoln al atardecer</div>
+            <div class="act-desc">El Reflecting Pool al atardecer es uno de los paisajes más icónicos de EE.UU. Gratuito, abierto 24h.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🍽️</div>
+          <div class="act-content">
+            <div class="act-title">Cena en Penn Quarter o Georgetown</div>
+            <div class="act-desc">Zona con excelentes restaurantes. Prueba Old Ebbitt Grill (histórico desde 1856) o Founding Farmers.</div>
+          </div>
+        </li>
+      </ul>
+      <div class="tip-box">💡 Los museos Smithsonian son todos GRATUITOS. Son los mejores museos públicos del mundo. Planifica cuáles priorizar.</div>
+    </div>
+
+    <!-- ── DÍA 9 ── -->
+    <div class="day-card dc" id="card-d9">
+      <div class="day-card-header">
+        <div class="day-badge">9</div>
+        <div class="day-card-title">
+          <h3>Casa Blanca, Capitolio y museos</h3>
+          <div class="day-date">
+            <span class="dest-badge">🇺🇸 Washington D.C.</span>
+            Domingo 28 de febrero · Historia de EE.UU.
+          </div>
+        </div>
+      </div>
+      <ul class="activities">
+        <li class="activity-item">
+          <div class="act-icon">🏛️</div>
+          <div class="act-content">
+            <div class="act-title">Foto frente a la Casa Blanca</div>
+            <div class="act-desc">Desde la verja de Pennsylvania Avenue. El Centro de Visitantes de la Casa Blanca tiene exposiciones interactivas gratuitas.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🏛️</div>
+          <div class="act-content">
+            <div class="act-title">El Capitolio de los Estados Unidos</div>
+            <div class="act-desc">El edificio más imponente de DC. Visitas guiadas gratuitas por dentro. Sede del Congreso, arquitectura neoclásica.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">📜</div>
+          <div class="act-content">
+            <div class="act-title">Archivos Nacionales</div>
+            <div class="act-desc">Originales de la Declaración de Independencia, la Constitución y la Carta Magna. Impresionante y gratuito.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">💎</div>
+          <div class="act-content">
+            <div class="act-title">Smithsonian Museum of Natural History</div>
+            <div class="act-desc">El diamante Hope, dinosaurios, oceános y evolución humana. Gratuito, uno de los más visitados del mundo.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🚀</div>
+          <div class="act-content">
+            <div class="act-title">Air and Space Museum</div>
+            <div class="act-desc">El Apollo 11, transbordadores espaciales, simuladores de vuelo. Imprescindible. Completamente gratuito.</div>
+          </div>
+        </li>
+      </ul>
+      <div class="tip-box">💡 Empieza a las 9am para evitar filas en el Capitolio. En febrero el clima es frío pero ideal para caminar sin el calor del verano.</div>
+    </div>
+
+    <!-- ── DÍA 10 ── -->
+    <div class="day-card dc" id="card-d10">
+      <div class="day-card-header">
+        <div class="day-badge">10</div>
+        <div class="day-card-title">
+          <h3>Georgetown + memoriales y río Potomac</h3>
+          <div class="day-date">
+            <span class="dest-badge">🇺🇸 Washington D.C.</span>
+            Lunes 1 de marzo · El lado bohemio de DC
+          </div>
+        </div>
+      </div>
+      <ul class="activities">
+        <li class="activity-item">
+          <div class="act-icon">🏘️</div>
+          <div class="act-content">
+            <div class="act-title">Georgetown — barrio histórico</div>
+            <div class="act-desc">El barrio más antiguo de DC. Calles adoquinadas, casas coloniales de ladrillo, boutiques y los mejores cafés de la ciudad.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🌊</div>
+          <div class="act-content">
+            <div class="act-title">Georgetown Waterfront Park</div>
+            <div class="act-desc">Paseo a orillas del río Potomac. Vistas a Virginia y los puentes históricos. Restaurantes con terraza al río.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">⭐</div>
+          <div class="act-content">
+            <div class="act-title">Memorial de Vietnam y de la Segunda Guerra Mundial</div>
+            <div class="act-desc">Monumentos de un peso emocional único. El Muro de Vietnam refleja cada nombre grabado.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">✊</div>
+          <div class="act-content">
+            <div class="act-title">Martin Luther King Jr. Memorial</div>
+            <div class="act-desc">Escultura monumental sobre la orilla del Tidal Basin. Frases del discurso "I Have a Dream" en la piedra.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🎭</div>
+          <div class="act-content">
+            <div class="act-title">Opción noche: Kennedy Center</div>
+            <div class="act-desc">El centro cultural más importante de EE.UU. Conciertos, teatro, danza. Desde $30 USD. Vale la pena.</div>
+          </div>
+        </li>
+      </ul>
+      <div class="tip-box">💡 Los lunes en DC son tranquilos. Algunos museos Smithsonian abren a las 10am. Aprovecha Georgetown en la mañana.</div>
+    </div>
+
+    <!-- ── DÍA 11 ── -->
+    <div class="day-card dc" id="card-d11">
+      <div class="day-card-header">
+        <div class="day-badge">11</div>
+        <div class="day-card-title">
+          <h3>Últimas atracciones y regreso a Quito</h3>
+          <div class="day-date">
+            <span class="dest-badge">🇺🇸→🇪🇨 Regreso</span>
+            Martes 2 de marzo · IAD → UIO
+          </div>
+        </div>
+      </div>
+      <ul class="activities">
+        <li class="activity-item">
+          <div class="act-icon">🖼️</div>
+          <div class="act-content">
+            <div class="act-title">Smithsonian American History Museum</div>
+            <div class="act-desc">La bandera original de Star-Spangled Banner, la cultura pop americana, Julia Child's kitchen. Gratuito.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🎡</div>
+          <div class="act-content">
+            <div class="act-title">Opción: Capitol Wheel en National Harbor</div>
+            <div class="act-desc">Noria de más de 50 metros de altura. Vista panorámica de DC, Virginia y Maryland. Cabinas climatizadas.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">🛍️</div>
+          <div class="act-content">
+            <div class="act-title">Compras en Union Station</div>
+            <div class="act-desc">La estación de trenes más bella del país. Tiendas, souvenirs, magnítica arquitectura beaux-arts.</div>
+          </div>
+        </li>
+        <li class="activity-item">
+          <div class="act-icon">✈️</div>
+          <div class="act-content">
+            <div class="act-title">Vuelo IAD → Quito (UIO) vía Bogotá</div>
+            <div class="act-desc">Copa Airlines CM321. Escala en Bogotá o Panamá. Duración total aprox. 7–9 horas.</div>
+          </div>
+        </li>
+      </ul>
+      <div class="tip-box">💡 Llega al aeropuerto Dulles mínimo 3 horas antes para vuelos internacionales. Considera tomar el Silver Line Express desde el centro.</div>
+    </div>
+
+    <!-- ── VUELOS ── -->
+    <div class="flights-grid">
+      <div class="flight-card" id="card-vuelos" style="display:none">
+        <!-- Tramo 1 -->
+        <div style="margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border);">
+          <div class="flight-badge fb-1">Tramo 1 · Confirmado</div>
+          <div class="flight-route">
+            <div>
+              <div class="airport-code">UIO</div>
+              <div style="font-size: 11px; color: var(--muted);">Quito</div>
+            </div>
+            <div class="route-arrow">
+              <div class="route-line-dash"></div>
+              <div class="route-plane">✈</div>
+              <div class="route-line-dash"></div>
+            </div>
+            <div style="text-align:right;">
+              <div class="airport-code">PUJ</div>
+              <div style="font-size: 11px; color: var(--muted);">Punta Cana</div>
+            </div>
+          </div>
+          <div class="flight-details">
+            <div class="flight-detail">
+              <div class="fd-label">Fecha</div>
+              <div class="fd-value">Sáb 20 Feb 2027</div>
+            </div>
+            <div class="flight-detail">
+              <div class="fd-label">Aerolínea</div>
+              <div class="fd-value">Copa Airlines CM210</div>
+            </div>
+            <div class="flight-detail">
+              <div class="fd-label">Escala</div>
+              <div class="fd-value">Bogotá (BOG)</div>
+            </div>
+          </div>
+          <a class="btn-flight primary" href="https://www.google.com/travel/flights/booking?tfs=CBwQAhpgEgoyMDI3LTAyLTIwIh8KA1VJTxIKMjAyNy0wMi0yMBoDUFRZKgJDTTIDMjEwIh8KA1BUWRIKMjAyNy0wMi0yMBoDUFVKKgJDTTIDMzIxagcIARIDVUlPcgcIARIDUFVKGmASCjIwMjctMDItMjciHwoDUFVKEgoyMDI3LTAyLTI3GgNQVFkqAkNNMgMxMDkiHwoDUFRZEgoyMDI3LTAyLTI3GgNVSU8qAkNNMgMxNTlqBwgBEgNQVUpyBwgBEgNVSU9AAUABSAFwAYIBCwj___________8BmAEB" target="_blank">
+            🔗 Abrir tu enlace de reserva
+          </a>
+        </div>
+
+        <!-- Tramo 2 -->
+        <div style="margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border);">
+          <div class="flight-badge fb-2">Tramo 2 · Buscar y reservar</div>
+          <div class="flight-route">
+            <div>
+              <div class="airport-code">PUJ</div>
+              <div style="font-size: 11px; color: var(--muted);">Punta Cana</div>
+            </div>
+            <div class="route-arrow">
+              <div class="route-line-dash"></div>
+              <div class="route-plane">✈</div>
+              <div class="route-line-dash"></div>
+            </div>
+            <div style="text-align:right;">
+              <div class="airport-code">IAD</div>
+              <div style="font-size: 11px; color: var(--muted);">Washington Dulles</div>
+            </div>
+          </div>
+          <div class="flight-details">
+            <div class="flight-detail">
+              <div class="fd-label">Fecha</div>
+              <div class="fd-value">Vie 26 Feb 2027</div>
+            </div>
+            <div class="flight-detail">
+              <div class="fd-label">Duración</div>
+              <div class="fd-value">~3h 45min</div>
+            </div>
+            <div class="flight-detail">
+              <div class="fd-label">Aerolíneas</div>
+              <div class="fd-value">JetBlue · American · Southwest</div>
+            </div>
+            <div class="flight-detail">
+              <div class="fd-label">Precio est.</div>
+              <div class="fd-value">Desde $150–250 USD</div>
+            </div>
+          </div>
+          <a class="btn-flight amber" href="https://www.google.com/travel/flights?q=vuelos+Punta+Cana+PUJ+a+Washington+IAD+26+febrero+2027&hl=es" target="_blank">
+            🔍 Buscar vuelo PUJ → IAD
+          </a>
+        </div>
+
+        <!-- Tramo 3 -->
+        <div>
+          <div class="flight-badge fb-3">Tramo 3 · Regreso a Quito</div>
+          <div class="flight-route">
+            <div>
+              <div class="airport-code">IAD</div>
+              <div style="font-size: 11px; color: var(--muted);">Washington</div>
+            </div>
+            <div class="route-arrow">
+              <div class="route-line-dash"></div>
+              <div class="route-plane">✈</div>
+              <div class="route-line-dash"></div>
+            </div>
+            <div style="text-align:right;">
+              <div class="airport-code">UIO</div>
+              <div style="font-size: 11px; color: var(--muted);">Quito</div>
+            </div>
+          </div>
+          <div class="flight-details">
+            <div class="flight-detail">
+              <div class="fd-label">Fecha</div>
+              <div class="fd-value">Mar 2 Mar 2027</div>
+            </div>
+            <div class="flight-detail">
+              <div class="fd-label">Duración</div>
+              <div class="fd-value">~7–9h con escala</div>
+            </div>
+            <div class="flight-detail">
+              <div class="fd-label">Aerolínea</div>
+              <div class="fd-value">Copa Airlines vía BOG/PTY</div>
+            </div>
+            <div class="flight-detail">
+              <div class="fd-label">Precio est.</div>
+              <div class="fd-value">Desde $400–600 USD</div>
+            </div>
+          </div>
+          <a class="btn-flight secondary" href="https://www.google.com/travel/flights?q=vuelos+Washington+IAD+a+Quito+UIO+2+marzo+2027&hl=es" target="_blank">
+            🔍 Buscar vuelo IAD → UIO
+          </a>
+        </div>
+      </div>
+
+      <div class="flight-note" id="card-vuelos-note" style="display:none;">
+        <h4>⚠️ Notas importantes antes de volar</h4>
+        <ul>
+          <li>Necesitas visa americana vigente (B1/B2) para ingresar a Washington D.C. — tramítala con al menos 2–3 meses de anticipación.</li>
+          <li>Ecuador no necesita visa para República Dominicana.</li>
+          <li>Verifica requisitos de salud o migración vigentes para EE.UU. en febrero 2027.</li>
+          <li>Punta Cana en febrero: 28°C, soleado, ideal. Washington: 3–7°C, lleva abrigo, guantes y bufanda.</li>
+          <li>Reserva los vuelos con al menos 3 meses de antelación para mejores precios en temporada alta de Carnaval.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menú">☰</button>
+
+<script>
+  const heroConfig = {
+    d1:  { eyebrow: 'Día 1 · Sáb 20 Feb 2027', title: 'Llegada a<br><strong>Punta Cana</strong>', meta: '🇩🇴 República Dominicana|✈ Copa Airlines CM210|🌡 28°C, soleado|🏖 Playa Bávaro', dest: 'pc' },
+    d2:  { eyebrow: 'Día 2 · Dom 21 Feb 2027', title: '<strong>Isla Saona</strong><br>todo el día', meta: '🇩🇴 República Dominicana|⛵ Catamarán|🐠 Snorkeling|🍽 Almuerzo incluido', dest: 'pc' },
+    d3:  { eyebrow: 'Día 3 · Lun 22 Feb 2027', title: '<strong>Hoyo Azul</strong><br>+ Cap Cana', meta: '🇩🇴 República Dominicana|💧 Cenote natural|🏖 Playa Juanillo|🏛 Zona exclusiva', dest: 'pc' },
+    d4:  { eyebrow: 'Día 4 · Mar 23 Feb 2027', title: 'Día libre<br><strong>a tu ritmo</strong>', meta: '🇩🇴 República Dominicana|☀️ Playa o piscina|💆 Spa opcional|⛳ Golf opcional', dest: 'pc' },
+    d56: { eyebrow: 'Días 5–6 · Mié–Jue 24–25 Feb', title: 'Relax y<br><strong>actividades opcionales</strong>', meta: '🇩🇴 República Dominicana|🤿 Buceo|🚙 Safari 4x4|🏙 Santo Domingo opcional', dest: 'pc' },
+    d7:  { eyebrow: 'Día 7 · Vie 26 Feb 2027', title: 'Check-out →<br><strong>Washington D.C.</strong>', meta: '🇩🇴→🇺🇸 Tramo 2|✈ PUJ → IAD|⏱ 3h 45min|🧳 Empieza una nueva etapa', dest: 'pc' },
+    d8:  { eyebrow: 'Día 8 · Sáb 27 Feb 2027', title: 'Llegada a<br><strong>Washington D.C.</strong>', meta: '🇺🇸 Capital de EE.UU.|🗽 National Mall|🌆 Lincoln al atardecer|🌡 ~5°C, frío', dest: 'dc' },
+    d9:  { eyebrow: 'Día 9 · Dom 28 Feb 2027', title: '<strong>Casa Blanca</strong><br>Capitolio y museos', meta: '🇺🇸 Washington D.C.|🏛 Smithsonian gratis|📜 Archivos Nacionales|🚀 Air & Space', dest: 'dc' },
+    d10: { eyebrow: 'Día 10 · Lun 1 Mar 2027', title: '<strong>Georgetown</strong><br>+ memoriales', meta: '🇺🇸 Washington D.C.|🏘 Barrio histórico|🌊 Río Potomac|✊ MLK Memorial', dest: 'dc' },
+    d11: { eyebrow: 'Día 11 · Mar 2 Mar 2027', title: 'Último día<br><strong>Regreso a Quito</strong>', meta: '🇺🇸→🇪🇨 Regreso|✈ IAD → UIO|⏱ ~7–9h|🏠 Hasta la próxima aventura', dest: 'dc' },
+    vuelos: { eyebrow: 'Plan de vuelos completo', title: 'Los tres<br><strong>tramos del viaje</strong>', meta: '✈ UIO → PUJ → IAD → UIO|📅 20 Feb – 2 Mar 2027|🌍 Caribe + EE.UU.', dest: 'flight' },
+  };
+
+  function showDay(id, btn) {
+    // Hide all cards
+    document.querySelectorAll('.day-card').forEach(c => c.classList.remove('visible'));
+    document.querySelectorAll('.flight-card, .flight-note').forEach(c => c.style.display = 'none');
+    document.getElementById('overview-section').style.display = 'none';
+
+    // Show target
+    if (id === 'vuelos') {
+      document.getElementById('card-vuelos').style.display = 'block';
+      document.getElementById('card-vuelos-note').style.display = 'block';
+    } else {
+      const card = document.getElementById('card-' + id);
+      if (card) card.classList.add('visible');
+    }
+
+    // Update hero
+    const cfg = heroConfig[id];
+    if (cfg) {
+      document.getElementById('hero-eyebrow').textContent = cfg.eyebrow;
+      document.getElementById('hero-title').innerHTML = cfg.title;
+      const hero = document.getElementById('hero');
+      hero.className = 'hero ' + (cfg.dest === 'dc' ? 'dc-hero' : 'pc-hero');
+      const metaEl = document.getElementById('hero-meta');
+      metaEl.innerHTML = cfg.meta.split('|').map(m => `<span><span class="icon">${m.split(' ')[0]}</span> ${m.slice(m.indexOf(' ')+1)}</span>`).join('');
+    }
+
+    // Update nav
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    // Close sidebar on mobile
+    if (window.innerWidth <= 768) closeSidebar();
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('active');
+  }
+
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('active');
+  }
+
+  // Show first day on load
+  showDay('d1', document.querySelector('.nav-item.pc'));
+  document.getElementById('overview-section').style.display = 'block';
+</script>
+
+</body>
+</html>
